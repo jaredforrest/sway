@@ -241,6 +241,13 @@ void container_update(struct sway_container *con) {
 		scene_rect_set_color(con->border.right, right, alpha);
 	}
 
+	for (int i = 0; i < 3; i++) {
+		if (!con->title_bar.traffic[i]) continue;
+		float lights[3][4] = {{1, .373, .341, 1}, {.996, .737, .180, 1}, {.157, .784, .251, 1}};
+		float inactive[4] = {.55, .55, .57, 1};
+		sway_text_node_set_color(con->title_bar.traffic[i], con->current.focused && container_lumen_action_enabled(con, i) ? lights[i] : inactive);
+		sway_text_node_set_background(con->title_bar.traffic[i], colors->background);
+	}
 	if (con->title_bar.title_text) {
 		sway_text_node_set_color(con->title_bar.title_text, colors->text);
 		sway_text_node_set_background(con->title_bar.title_text, colors->background);
@@ -269,6 +276,10 @@ static void update_rect_list(struct wlr_scene_tree *tree, pixman_region32_t *reg
 		return;
 	}
 
+	bool failed = false;
+	while (wl_list_length(&tree->children) < len && !failed) {
+		alloc_rect_node(tree, &failed);
+	}
 	int i = 0;
 	struct wlr_scene_node *node;
 	wl_list_for_each(node, &tree->children, link) {
@@ -291,6 +302,19 @@ void container_arrange_title_bar(struct sway_container *con) {
 
 	pixman_region32_t text_area;
 	pixman_region32_init(&text_area);
+	if (con->view) {
+		for (int i = 0; i < 3; i++) {
+			if (!con->title_bar.traffic[i]) {
+				con->title_bar.traffic[i] = sway_traffic_node_create(con->title_bar.tree, i, (float[4]){1, 0, 0, 1});
+			}
+			struct sway_text_node *button = con->title_bar.traffic[i];
+			if (!button) continue;
+			wlr_scene_node_set_enabled(button->node, width >= 96);
+			wlr_scene_node_set_position(button->node, 14 + i * 20, (height - 12) / 2);
+			if (width >= 96) pixman_region32_union_rect(&text_area, &text_area,
+				button->node->x, button->node->y, 12, 12);
+		}
+	}
 
 	if (con->title_bar.marks_text) {
 		struct sway_text_node *node = con->title_bar.marks_text;
@@ -329,7 +353,7 @@ void container_arrange_title_bar(struct sway_container *con) {
 			h_padding = config->titlebar_h_padding;
 		}
 
-		h_padding = MAX(h_padding, config->titlebar_h_padding);
+		h_padding = MAX(h_padding, con->view && width >= 96 ? 76 : config->titlebar_h_padding);
 
 		int alloc_width = MIN((int) node->width,
 			width - h_padding - config->titlebar_h_padding);
@@ -452,6 +476,10 @@ void container_destroy(struct sway_container *con) {
 				"which is still referenced by transactions")) {
 		return;
 	}
+ container_lumen_placement_free(con->lumen_minimized);
+ container_lumen_placement_free(con->lumen_filled);
+ container_lumen_placement_free(con->lumen_hidden);
+ container_lumen_placement_free(con->lumen_desktop_hidden);
 	free(con->title);
 	free(con->formatted_title);
 	free(con->title_format);
@@ -773,7 +801,7 @@ void container_update_representation(struct sway_container *con) {
 }
 
 size_t container_titlebar_height(void) {
-	return config->font_height + config->titlebar_v_padding * 2;
+	return MAX(32, config->font_height + config->titlebar_v_padding * 2);
 }
 
 void floating_calculate_constraints(int *min_width, int *max_width,
