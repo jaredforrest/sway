@@ -276,6 +276,7 @@ static void config_defaults(struct sway_config *config) {
 	config->reloading = false;
 	config->active = false;
 	config->failed = false;
+	config->lumen_config_read_failed = false;
 	config->auto_back_and_forth = false;
 	config->reading = false;
 	config->show_marks = true;
@@ -437,6 +438,7 @@ static bool load_config(const char *path, struct sway_config *config,
 	fclose(f);
 
 	if (!config_load_success) {
+		config->lumen_config_read_failed = true;
 		sway_log(SWAY_ERROR, "Error(s) loading config!");
 	}
 
