@@ -1,4 +1,5 @@
 sway_sources = files(
+	'lumen_shortcut_layout.c',
 	'commands.c',
 	'config.c',
 	'criteria.c',
