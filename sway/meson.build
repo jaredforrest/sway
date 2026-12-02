@@ -80,6 +80,7 @@ sway_sources = files(
 	'commands/include.c',
 	'commands/input.c',
 	'commands/layout.c',
+	'commands/lumen_focus_guard.c',
 	'commands/mode.c',
 	'commands/mouse_warping.c',
 	'commands/move.c',
@@ -223,6 +224,7 @@ sway_sources = files(
 )
 
 sway_deps = [
+	dependency('libcrypto'),
 	cairo,
 	drm,
 	jsonc,
