@@ -10,6 +10,7 @@
 #include "sway/tree/node.h"
 #include "sway/tree/view.h"
 #include "sway/tree/workspace.h"
+#include "sway/tree/lumen_projection.h"
 
 // Thickness of the dropzone when dragging to the edge of a layout container
 #define DROP_LAYOUT_BORDER 30
@@ -444,6 +445,7 @@ static const struct sway_seatop_impl seatop_impl = {
 
 void seatop_begin_move_tiling_threshold(struct sway_seat *seat,
 		struct sway_container *con) {
+	if (lumen_projection_off_origin(con)) return;
 	seatop_end(seat);
 
 	struct seatop_move_tiling_event *e =
@@ -479,6 +481,7 @@ void seatop_begin_move_tiling_threshold(struct sway_seat *seat,
 
 void seatop_begin_move_tiling(struct sway_seat *seat,
 		struct sway_container *con) {
+	if (lumen_projection_off_origin(con)) return;
 	seatop_begin_move_tiling_threshold(seat, con);
 	struct seatop_move_tiling_event *e = seat->seatop_data;
 	if (e) {
