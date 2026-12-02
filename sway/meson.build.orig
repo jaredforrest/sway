@@ -80,6 +80,7 @@ sway_sources = files(
 	'commands/include.c',
 	'commands/input.c',
 	'commands/layout.c',
+	'commands/lumen_focus_guard.c',
 	'commands/mode.c',
 	'commands/mouse_warping.c',
 	'commands/move.c',
@@ -217,6 +218,7 @@ sway_sources = files(
 	'tree/root.c',
  'tree/lumen_pair.c',
  'tree/lumen_groups.c',
+ 'tree/lumen_projection.c',
  'tree/lumen_display_spaces.c',
 	'tree/view.c',
 	'tree/workspace.c',
@@ -224,6 +226,7 @@ sway_sources = files(
 )
 
 sway_deps = [
+	dependency('libcrypto'),
 	cairo,
 	drm,
 	jsonc,
